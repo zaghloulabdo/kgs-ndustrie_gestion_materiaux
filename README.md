@@ -1,70 +1,192 @@
-# Getting Started with Create React App
+# 🏗️ Gestion de Matériaux - Plateforme de Recherche de Prix
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Une application React moderne pour la gestion de projets de construction avec recherche automatique de prix sur le web et chez les fournisseurs.
 
-## Available Scripts
+## ✨ Fonctionnalités Principales
 
-In the project directory, you can run:
+### 📋 Gestion de Projets
+- Création de nouveaux projets avec nom personnalisé
+- Liste et sélection des projets existants
+- Interface intuitive pour la gestion des matériaux
 
-### `npm start`
+### 🔍 Recherche Automatique de Prix
+- **Recherche multi-sources** : Interroge automatiquement 10+ sources de prix
+- **Fournisseurs locaux** : Recherche chez les fournisseurs marocains
+- **Fournisseurs internationaux** : Chine, Inde, etc.
+- **Sites e-commerce** : Jumia, Avito, Amazon, AliExpress
+- **Comparaison intelligente** : Trie automatiquement par prix et qualité
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 📊 Analyse et Rapports
+- Résumé global des coûts par devise
+- Meilleurs prix identifiés pour chaque matériau
+- Délais de livraison estimés
+- Évaluation de la qualité des fournisseurs
+- Export PDF détaillé avec toutes les informations
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 💱 Gestion Multi-Devises
+- Conversion automatique EUR → MAD
+- Affichage des prix en différentes devises
+- Calcul des coûts totaux par devise
 
-### `npm test`
+## 🚀 Installation et Démarrage
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+### Prérequis
+- Node.js (version 14 ou supérieure)
+- npm ou yarn
+- Compte Supabase (gratuit)
 
-### `npm run build`
+### Installation
+```bash
+# Cloner le projet
+git clone [url-du-repo]
+cd gestion-materiaux
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+# Installer les dépendances
+npm install
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+# Configurer Supabase (voir SETUP-SUPABASE.md)
+# 1. Créer un projet sur Supabase
+# 2. Exécuter le script SQL (supabase-schema.sql)
+# 3. Mettre à jour les clés dans src/services/supabaseClient.js
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+# Démarrer l'application
+npm start
+```
 
-### `npm run eject`
+L'application sera accessible sur `http://localhost:3000`
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+### Configuration Rapide
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+1. **Créer un projet Supabase** : [https://supabase.com](https://supabase.com)
+2. **Exécuter le script SQL** : Copier le contenu de `supabase-schema.sql` dans l'éditeur SQL de Supabase
+3. **Mettre à jour les clés** : Remplacer les clés dans `src/services/supabaseClient.js`
+4. **Démarrer l'application** : `npm start`
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Pour une configuration détaillée, consultez [SETUP-SUPABASE.md](SETUP-SUPABASE.md)
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## 🛠️ Technologies Utilisées
 
-## Learn More
+- **Frontend** : React 19.1.0
+- **Base de données** : Supabase (PostgreSQL)
+- **APIs externes** : 
+  - Exchange Rate API (conversion de devises)
+  - Simulation d'APIs fournisseurs
+- **Libraries** :
+  - `axios` : Requêtes HTTP
+  - `jspdf` + `jspdf-autotable` : Export PDF
+  - `react-scripts` : Build et développement
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 📁 Structure du Projet
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```
+src/
+├── components/              # Composants React
+│   ├── MaterialList.js         # Liste des matériaux
+│   ├── PriceComparison.js      # Comparaison simple
+│   ├── PriceSearchButton.js    # Bouton de recherche
+│   ├── PriceSearchResults.js   # Résultats de recherche
+│   ├── ProjectForm.js          # Formulaire de projet
+│   └── ProjectList.js          # Liste des projets
+├── pages/
+│   └── Home.js                # Page d'accueil
+├── services/
+│   ├── supabaseClient.js      # Configuration Supabase
+│   └── priceSearchService.js  # Service de recherche de prix
+└── App.js                     # Composant principal
+```
 
-### Code Splitting
+## 🔧 Configuration
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Base de Données Supabase
+1. Créer un projet sur [Supabase](https://supabase.com)
+2. Créer les tables suivantes :
 
-### Analyzing the Bundle Size
+```sql
+-- Table des projets
+CREATE TABLE projects (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+-- Table des matériaux
+CREATE TABLE materials (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  quantity INTEGER NOT NULL,
+  project_id INTEGER REFERENCES projects(id),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+```
 
-### Making a Progressive Web App
+3. Mettre à jour les clés dans `src/services/supabaseClient.js`
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+## 📖 Guide d'Utilisation
 
-### Advanced Configuration
+### 1. Créer un Projet
+1. Remplir le formulaire "Nom du projet"
+2. Ajouter les matériaux nécessaires avec leurs quantités
+3. Cliquer sur "Créer le projet"
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+### 2. Rechercher les Prix
+1. Sélectionner un projet dans la liste
+2. Cliquer sur "🔍 Recherche Automatique de Prix"
+3. Attendre la fin de la recherche (2-5 minutes)
+4. Consulter les résultats détaillés
 
-### Deployment
+### 3. Analyser les Résultats
+- **Résumé global** : Coût total et répartition par devise
+- **Meilleurs prix** : Fournisseurs recommandés par matériau
+- **Détails complets** : Tous les résultats trouvés
+- **Export PDF** : Rapport complet téléchargeable
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+## 🎯 Sources de Recherche Simulées
 
-### `npm run build` fails to minify
+### Fournisseurs Locaux (Maroc)
+- Fournisseur Local A (Casablanca)
+- Fournisseur Local B (Rabat)
+- Marketplace Local
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+### Fournisseurs Internationaux
+- Fournisseur International A (Chine)
+- Fournisseur International B (Inde)
+
+### Sites E-commerce
+- Jumia
+- Avito
+- MarocAnnonces
+- Amazon
+- AliExpress
+
+## 🔮 Améliorations Futures
+
+- [ ] Intégration d'APIs réelles de fournisseurs
+- [ ] Système de notifications par email
+- [ ] Historique des prix et tendances
+- [ ] Interface mobile optimisée
+- [ ] Système d'authentification utilisateur
+- [ ] Gestion des commandes et suivi
+- [ ] Intégration avec des ERP
+
+## 🤝 Contribution
+
+Les contributions sont les bienvenues ! N'hésitez pas à :
+1. Fork le projet
+2. Créer une branche pour votre fonctionnalité
+3. Commiter vos changements
+4. Pousser vers la branche
+5. Ouvrir une Pull Request
+
+## 📄 Licence
+
+Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
+
+## 📞 Support
+
+Pour toute question ou problème :
+- Ouvrir une issue sur GitHub
+- Contacter l'équipe de développement
+
+---
+
+**Développé avec ❤️ pour optimiser la gestion de matériaux de construction**
